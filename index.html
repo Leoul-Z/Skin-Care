@@ -614,19 +614,6 @@
       color: var(--text-faint);
     }
 
-    .disclosure-note {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--warn-soft);
-      color: var(--warn);
-      font-size: 0.82rem;
-      font-weight: 500;
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
     .btn-full {
       width: 100%;
     }
@@ -740,7 +727,7 @@
       <div class="panel">
         <div class="panel-head">
           <h3 class="panel-title">Export</h3>
-          <span class="badge" id="post-id-badge">No ID</span>
+          <span class="badge" id="post-id-badge">ZIP</span>
         </div>
         <button class="btn btn-primary btn-full" id="zip" type="button" disabled>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -801,14 +788,6 @@
             </label>
           </li>
         </ul>
-        <div class="disclosure-note">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-          <span>Turn on <strong>Disclose content</strong> in TikTok because this post promotes an app.</span>
-        </div>
       </div>
     </aside>
   </main>
@@ -1034,7 +1013,7 @@
       $('slides').replaceChildren(fragment);
 
       $('slide-count').textContent = `${post.slides.length} slides · 1080×1920`;
-      $('post-id-badge').textContent = `#${post.id}`;
+      $('post-id-badge').textContent = `${post.slides.length} slides`;
 
       $('cap').textContent = post.description || 'No caption provided.';
       $('cap').classList.toggle('caption-empty', !post.description);
@@ -1075,7 +1054,7 @@
 
         if (post) {
           await renderPost(post);
-          setStatus('ready', `Loaded post #${post.id}`);
+          setStatus('ready', 'Post ready');
         } else {
           $('slides').hidden = true;
           $('empty-state').hidden = false;

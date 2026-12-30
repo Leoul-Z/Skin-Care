@@ -50,7 +50,8 @@ async function handleGenerate(res) {
   });
 
   if (!response.ok) {
-    console.log('generer failed', response.status);
+    const detail = (await response.text()).slice(0, 200);
+    console.log('generer failed', response.status, detail);
     return send(res, 502, { error: `The main site refused (${response.status}).` });
   }
 
@@ -85,6 +86,11 @@ const server = http.createServer(async (req, res) => {
     if (reqPath === '/') {
       const html = fs.readFileSync(indexHtmlPath);
       return send(res, 200, html, 'text/html; charset=utf-8');
+    }
+
+    if (reqPath === '/favicon.ico') {
+      res.writeHead(204);
+      return res.end();
     }
 
     if (reqPath === '/api/last') {

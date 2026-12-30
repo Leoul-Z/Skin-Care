@@ -4,12 +4,13 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const { MAIN_LINK, GENERATE_BODY = '', PORT = 3000 } = process.env;
-if (!MAIN_LINK) {
+const { MAIN_LINK = '', GENERATE_BODY = '', PORT = 3000 } = process.env;
+const cleanMainLink = MAIN_LINK.trim();
+if (!cleanMainLink) {
   throw new Error('Set MAIN_LINK');
 }
 
-const baseUrl = MAIN_LINK.replace(/\/+$/, '');
+const baseUrl = cleanMainLink.replace(/\/+$/, '');
 const origin = new URL(baseUrl).origin;
 const indexHtmlPath = path.join(__dirname, 'index.html');
 
@@ -50,9 +51,13 @@ async function handleGenerate(res) {
   });
 
   if (!response.ok) {
-    const detail = (await response.text()).slice(0, 200);
-    console.log('generer failed', response.status, detail);
-    return send(res, 502, { error: `The main site refused (${response.status}).` });
+    const raw = await response.text();
+    const cleanDetail = raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+    console.log('generer failed', response.status, cleanDetail);
+    const msg = cleanDetail
+      ? `The main site refused (${response.status}): ${cleanDetail}`
+      : `The main site refused (${response.status}).`;
+    return send(res, 502, { error: msg });
   }
 
   const { post } = await response.json();

@@ -71,6 +71,30 @@ async function handleGenerate(res) {
   return send(res, 200, { post: lastPost });
 }
 
+async function handleMarkPosted(res, postId) {
+  const response = await fetch(`${baseUrl}/posts/${postId}/poste`, {
+    method: 'POST',
+    headers: {
+      Origin: origin,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ poste: true }),
+    signal: AbortSignal.timeout(30000),
+  });
+
+  if (!response.ok) {
+    const raw = await response.text();
+    const cleanDetail = raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+    console.log('poste failed', response.status, cleanDetail);
+    const msg = cleanDetail
+      ? `The main site refused (${response.status}): ${cleanDetail}`
+      : `The main site refused (${response.status}).`;
+    return send(res, 502, { error: msg });
+  }
+
+  return send(res, 200, { ok: true });
+}
+
 async function handleImageProxy(res, postId, slideNumber) {
   const response = await fetch(`${baseUrl}/media/${postId}/slide-${slideNumber}.jpg`, {
     signal: AbortSignal.timeout(30000),
@@ -104,6 +128,11 @@ const server = http.createServer(async (req, res) => {
 
     if (reqPath === '/api/generate' && req.method === 'POST') {
       return await handleGenerate(res);
+    }
+
+    const postedMatch = reqPath.match(/^\/api\/posted\/([\w.-]+)$/);
+    if (postedMatch && req.method === 'POST' && !postedMatch[1].includes('..')) {
+      return await handleMarkPosted(res, postedMatch[1]);
     }
 
     const imageMatch = reqPath.match(/^\/api\/image\/([\w.-]+)\/(\d{1,2})$/);

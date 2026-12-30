@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team posts — Slide Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f3f5;
+      --surface: #ffffff;
+      --surface-subtle: #fbf9fa;
+      --surface-hover: #f1ebef;
+      --border: #e5dce1;
+      --border-strong: #d0c2ca;
+      --text: #181316;
+      --text-muted: #5d5157;
+      --text-faint: #84767d;
+      --accent: #b81d6f;
+      --accent-hover: #9a155b;
+      --accent-soft: #fcebf3;
+      --accent-text: #8c1252;
+      --ok: #157f3c;
+      --ok-soft: #eaf7ef;
+      --warn: #a15207;
+      --warn-soft: #fef5e7;
+      --err: #be123c;
+      --err-soft: #fff1f2;
+      --shadow-sm: 0 1px 2px rgba(24, 19, 22, 0.05);
+      --shadow-md: 0 8px 24px -6px rgba(24, 19, 22, 0.08), 0 2px 6px -2px rgba(24, 19, 22, 0.04);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-ui: 'Manrope', system-ui, -apple-system, sans-serif;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #121012;
+      --surface: #1b171a;
+      --surface-subtle: #221d21;
+      --surface-hover: #2a2429;
+      --border: #322a2f;
+      --border-strong: #473c43;
+      --text: #f5eff2;
+      --text-muted: #b8aab1;
+      --text-faint: #86777f;
+      --accent: #e03e91;
+      --accent-hover: #ed58a4;
+      --accent-soft: rgba(224, 62, 145, 0.14);
+      --accent-text: #f9a8d4;
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.12);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.12);
+      --err: #fb7185;
+      --err-soft: rgba(251, 113, 133, 0.14);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+      border: 2px solid var(--bg);
+    }
+
+    /* Focus */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-faint);
+      display: inline-block;
+    }
+
+    .status-dot[data-state="ready"] {
+      background: var(--ok);
+    }
+
+    .status-dot[data-state="loading"] {
+      background: var(--accent);
+      animation: pulse 1.1s ease-in-out infinite;
+    }
+
+    .status-dot[data-state="error"] {
+      background: var(--err);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-icon {
+      padding: 9px;
+      width: 36px;
+      height: 36px;
+    }
+
+    .btn-sm {
+      font-size: 0.82rem;
+      padding: 8px 12px;
+    }
+
+    /* Workspace Layout */
+    .workspace {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Alert Banner */
+    .alert {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--err-soft);
+      border: 1px solid color-mix(in srgb, var(--err) 30%, transparent);
+      color: var(--err);
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 18px;
+    }
+
+    .alert[hidden] {
+      display: none;
+    }
+
+    /* Stage Header */
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .stage-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 48px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+
+    .empty-state h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .empty-state p {
+      margin: 0;
+      max-width: 44ch;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .empty-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Slides Grid */
+    .slides-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .slides-grid.focus-mode {
+      grid-template-columns: minmax(0, 380px);
+      justify-content: center;
+    }
+
+    .slide-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .slide-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .slide-media {
+      position: relative;
+      aspect-ratio: 9 / 16;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .slide-media canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .slide-index {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(18, 16, 18, 0.72);
+      color: #ffffff;
+      backdrop-filter: blur(6px);
+    }
+
+    .slide-footer {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .slide-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Skeleton Loader */
+    .skeleton-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .skeleton-box {
+      aspect-ratio: 9 / 16;
+      background: linear-gradient(
+        110deg,
+        var(--surface-subtle) 25%,
+        var(--surface-hover) 37%,
+        var(--surface-subtle) 63%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.3s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+
+    /* Focus Nav */
+    .focus-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .focus-nav[hidden] {
+      display: none;
+    }
+
+    /* Inspector Rail */
+    .rail {
+      position: sticky;
+      top: 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .rail {
+        position: static;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .caption-box {
+      margin: 0;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .caption-empty {
+      color: var(--text-faint);
+      font-style: italic;
+    }
+
+    .music-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .music-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checklist label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 6px;
+      transition: background-color 120ms ease;
+    }
+
+    .checklist label:hover {
+      background: var(--surface-subtle);
+    }
+
+    .checklist input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .checklist input:checked + span {
+      text-decoration: line-through;
+      color: var(--text-faint);
+    }
+
+    .disclosure-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 0.82rem;
+      font-weight: 500;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .copied-state {
+      color: var(--ok);
+      border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+      background: var(--ok-soft);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="12" rx="2"/>
+            <rect x="14" y="3" width="7" height="12" rx="2"/>
+            <path d="M3 19h18"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Team posts</h1>
+          <div class="brand-sub">
+            <span class="status-dot" id="status-dot" data-state="idle"></span>
+            <span id="status-text" role="status" aria-live="polite">Ready to generate</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn btn-icon" id="theme-toggle" type="button" title="Toggle light or dark theme" aria-label="Toggle theme">
+          <svg id="theme-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button class="btn" id="show" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="1 4 1 10 7 10"/>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+          </svg>
+          Load latest
+        </button>
+        <button class="btn btn-primary" id="gen" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v18"/>
+            <path d="M3 12h18"/>
+          </svg>
+          Generate post
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section aria-label="Slides preview">
+      <div class="alert" id="error-banner" hidden>
+        <span id="error-text"></span>
+        <button class="btn btn-sm" id="retry-btn" type="button">Retry</button>
+      </div>
+
+      <div class="stage-header">
+        <h2 class="stage-title">
+          Slides
+          <span class="badge" id="slide-count">0 slides · 1080×1920</span>
+        </h2>
+
+        <div class="segmented" role="group" aria-label="Layout mode">
+          <button type="button" id="view-grid" aria-pressed="true">Grid</button>
+          <button type="button" id="view-focus" aria-pressed="false">Focus</button>
+        </div>
+      </div>
+
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="2" width="12" height="20" rx="2.5"/>
+            <path d="M10 18h4"/>
+          </svg>
+        </div>
+        <h2>No post loaded yet</h2>
+        <p>Generate a fresh TikTok slideshow post or load the latest one created by your team. Text overlays are rendered automatically at 1080×1920.</p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" id="empty-gen" type="button">Generate post</button>
+          <button class="btn" id="empty-show" type="button">Load latest</button>
+        </div>
+      </div>
+
+      <div class="slides-grid" id="slides" hidden></div>
+
+      <div class="focus-nav" id="focus-nav" hidden>
+        <button class="btn btn-sm" id="prev-slide" type="button">Previous</button>
+        <span class="badge" id="focus-counter">1 / 1</span>
+        <button class="btn btn-sm" id="next-slide" type="button">Next</button>
+      </div>
+    </section>
+
+    <aside class="rail" aria-label="Post details and export">
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">Export</h3>
+          <span class="badge" id="post-id-badge">No ID</span>
+        </div>
+        <button class="btn btn-primary btn-full" id="zip" type="button" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download all (.zip)
+        </button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">Caption</h3>
+          <button class="btn btn-sm" id="copycap" type="button" disabled>Copy</button>
+        </div>
+        <p class="caption-box caption-empty" id="cap">Generate or load a post to view its caption.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">TikTok audio</h3>
+        </div>
+        <div class="music-row">
+          <span class="music-name" id="music-name">None loaded</span>
+          <a class="btn btn-sm" id="music" target="_blank" rel="noreferrer" hidden>
+            Open
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title">Posting checklist</h3>
+        </div>
+        <ul class="checklist">
+          <li>
+            <label>
+              <input type="checkbox">
+              <span>Upload all slides in exact numbered order (text is already baked in).</span>
+            </label>
+          </li>
+          <li>
+            <label>
+              <input type="checkbox">
+              <span>Attach the linked TikTok audio track.</span>
+            </label>
+          </li>
+          <li>
+            <label>
+              <input type="checkbox">
+              <span>Paste the copied caption.</span>
+            </label>
+          </li>
+        </ul>
+        <div class="disclosure-note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span>Turn on <strong>Disclose content</strong> in TikTok because this post promotes an app.</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script>
+    const SLIDE_WIDTH = 1080;
+    const SLIDE_HEIGHT = 1920;
+    const MAX_TEXT_WIDTH = 760;
+
+    const $ = (id) => document.getElementById(id);
+
+    let currentPost = null;
+    let canvases = [];
+    let viewMode = 'grid';
+    let focusIndex = 0;
+    let lastRequest = null;
+
+    // Theme initialization
+    const savedTheme = localStorage.getItem('team-posts-theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initialTheme = savedTheme || (prefersDark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', initialTheme);
+
+    $('theme-toggle').onclick = () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('team-posts-theme', next);
+    };
+
+    function setStatus(state, text) {
+      $('status-dot').setAttribute('data-state', state);
+      $('status-text').textContent = text;
+    }
+
+    function setBusy(busy) {
+      $('gen').disabled = busy;
+      $('show').disabled = busy;
+      $('empty-gen').disabled = busy;
+      $('empty-show').disabled = busy;
+    }
+
+    function showError(message) {
+      $('error-text').textContent = message;
+      $('error-banner').hidden = false;
+      setStatus('error', 'Request failed');
+    }
+
+    function clearError() {
+      $('error-banner').hidden = true;
+    }
+
+    function showSkeletons(count = 4) {
+      $('empty-state').hidden = true;
+      $('slides').hidden = false;
+      $('slides').classList.remove('focus-mode');
+      $('focus-nav').hidden = true;
+
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const card = document.createElement('div');
+        card.className = 'skeleton-card';
+        card.innerHTML = '<div class="skeleton-box"></div>';
+        fragment.appendChild(card);
+      }
+      $('slides').replaceChildren(fragment);
+    }
+
+    async function api(path, method = 'GET') {
+      const response = await fetch(path, { method });
+      if (!response.ok) {
+        let errorMsg = `Request failed (${response.status})`;
+        try {
+          const data = await response.json();
+          if (data.error) errorMsg = data.error;
+        } catch (_) {}
+        throw new Error(errorMsg);
+      }
+      return response;
+    }
+
+    function wrapText(ctx, text, maxWidth) {
+      const lines = [''];
+      for (const word of text.split(' ')) {
+        const currentLine = lines[lines.length - 1];
+        const candidate = (currentLine + ' ' + word).trim();
+        if (ctx.measureText(candidate).width > maxWidth && currentLine) {
+          lines.push(word);
+        } else {
+          lines[lines.length - 1] = candidate;
+        }
+      }
+      return lines;
+    }
+
+    function drawSlide(img, slide) {
+      const canvas = document.createElement('canvas');
+      canvas.width = SLIDE_WIDTH;
+      canvas.height = SLIDE_HEIGHT;
+
+      const ctx = canvas.getContext('2d');
+      const scale = Math.max(SLIDE_WIDTH / img.width, SLIDE_HEIGHT / img.height);
+      const drawWidth = img.width * scale;
+      const drawHeight = img.height * scale;
+
+      ctx.drawImage(
+        img,
+        (SLIDE_WIDTH - drawWidth) / 2,
+        (SLIDE_HEIGHT - drawHeight) / 2,
+        drawWidth,
+        drawHeight
+      );
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+
+      let previousBottom = 0;
+
+      for (const item of slide.textes) {
+        const fontSize = item.petit ? 41 : 50;
+        ctx.font = `600 ${fontSize}px Montserrat, sans-serif`;
+
+        const lines = wrapText(ctx, item.texte, MAX_TEXT_WIDTH);
+        const lineHeight = fontSize * 1.3;
+        let y = Math.max(
+          item.hauteur * SLIDE_HEIGHT - (lineHeight * lines.length) / 2,
+          previousBottom + 20
+        );
+
+        for (const line of lines) {
+          const textY = y + lineHeight / 2;
+          ctx.strokeStyle = '#000';
+          ctx.lineWidth = fontSize / 6;
+          ctx.strokeText(line, SLIDE_WIDTH / 2, textY);
+
+          ctx.fillStyle = item.couleur || '#fff';
+          ctx.fillText(line, SLIDE_WIDTH / 2, textY);
+          y += lineHeight;
+        }
+
+        previousBottom = y;
+      }
+
+      return canvas;
+    }
+
+    function downloadBlob(blob, filename) {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+    }
+
+    function updateViewMode() {
+      const isFocus = viewMode === 'focus' && canvases.length > 0;
+      $('view-grid').setAttribute('aria-pressed', String(viewMode === 'grid'));
+      $('view-focus').setAttribute('aria-pressed', String(viewMode === 'focus'));
+      $('slides').classList.toggle('focus-mode', isFocus);
+      $('focus-nav').hidden = !isFocus;
+
+      const cards = $('slides').querySelectorAll('.slide-card');
+      cards.forEach((card, index) => {
+        card.hidden = isFocus && index !== focusIndex;
+      });
+
+      if (isFocus) {
+        $('focus-counter').textContent = `${focusIndex + 1} / ${canvases.length}`;
+        $('prev-slide').disabled = focusIndex === 0;
+        $('next-slide').disabled = focusIndex === canvases.length - 1;
+      }
+    }
+
+    async function renderPost(post) {
+      currentPost = post;
+      canvases = [];
+      focusIndex = 0;
+
+      await document.fonts.load('600 50px Montserrat');
+
+      const fragment = document.createDocumentFragment();
+
+      for (let i = 0; i < post.slides.length; i++) {
+        const imgResponse = await api(`/api/image/${encodeURIComponent(post.id)}/${i + 1}`);
+        const img = await createImageBitmap(await imgResponse.blob());
+        const canvas = drawSlide(img, post.slides[i]);
+        canvases.push(canvas);
+
+        const card = document.createElement('article');
+        card.className = 'slide-card';
+
+        const media = document.createElement('div');
+        media.className = 'slide-media';
+
+        const indexBadge = document.createElement('span');
+        indexBadge.className = 'slide-index';
+        indexBadge.textContent = String(i + 1).padStart(2, '0');
+
+        media.append(canvas, indexBadge);
+
+        const footer = document.createElement('div');
+        footer.className = 'slide-footer';
+
+        const meta = document.createElement('span');
+        meta.className = 'slide-meta';
+        meta.textContent = `Slide ${i + 1}`;
+
+        const downloadBtn = document.createElement('button');
+        downloadBtn.className = 'btn btn-sm';
+        downloadBtn.type = 'button';
+        downloadBtn.textContent = 'Download';
+        downloadBtn.onclick = () => {
+          canvas.toBlob((blob) => downloadBlob(blob, `slide${i + 1}.jpg`), 'image/jpeg', 0.95);
+        };
+
+        footer.append(meta, downloadBtn);
+        card.append(media, footer);
+        fragment.appendChild(card);
+      }
+
+      $('empty-state').hidden = true;
+      $('slides').hidden = false;
+      $('slides').replaceChildren(fragment);
+
+      $('slide-count').textContent = `${post.slides.length} slides · 1080×1920`;
+      $('post-id-badge').textContent = `#${post.id}`;
+
+      $('cap').textContent = post.description || 'No caption provided.';
+      $('cap').classList.toggle('caption-empty', !post.description);
+      $('copycap').disabled = !post.description;
+      $('zip').disabled = canvases.length === 0;
+
+      $('music-name').textContent = post.son?.nom || 'No audio attached';
+      if (post.son?.url?.startsWith('https://www.tiktok.com/')) {
+        $('music').href = post.son.url;
+        $('music').hidden = false;
+      } else {
+        $('music').removeAttribute('href');
+        $('music').hidden = true;
+      }
+
+      document.querySelectorAll('.checklist input[type="checkbox"]').forEach((box) => {
+        box.checked = false;
+      });
+
+      updateViewMode();
+    }
+
+    async function fetchPost(path, method = 'GET') {
+      if (window.location.protocol === 'file:') {
+        showError('Backend server is not running. Start server.js with MAIN_LINK set and open http://localhost:3000.');
+        return;
+      }
+
+      lastRequest = { path, method };
+      clearError();
+      setBusy(true);
+      setStatus('loading', method === 'POST' ? 'Generating new post…' : 'Loading latest post…');
+      showSkeletons();
+
+      try {
+        const response = await api(path, method);
+        const { post } = await response.json();
+
+        if (post) {
+          await renderPost(post);
+          setStatus('ready', `Loaded post #${post.id}`);
+        } else {
+          $('slides').hidden = true;
+          $('empty-state').hidden = false;
+          setStatus('idle', 'No post generated yet');
+        }
+      } catch (err) {
+        $('slides').hidden = true;
+        if (!currentPost) {
+          $('empty-state').hidden = false;
+        }
+        showError(err.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    $('gen').onclick = () => fetchPost('/api/generate', 'POST');
+    $('empty-gen').onclick = () => fetchPost('/api/generate', 'POST');
+    $('show').onclick = () => fetchPost('/api/last');
+    $('empty-show').onclick = () => fetchPost('/api/last');
+    $('retry-btn').onclick = () => {
+      if (lastRequest) fetchPost(lastRequest.path, lastRequest.method);
+    };
+
+    $('view-grid').onclick = () => {
+      viewMode = 'grid';
+      updateViewMode();
+    };
+
+    $('view-focus').onclick = () => {
+      viewMode = 'focus';
+      updateViewMode();
+    };
+
+    $('prev-slide').onclick = () => {
+      if (focusIndex > 0) {
+        focusIndex -= 1;
+        updateViewMode();
+      }
+    };
+
+    $('next-slide').onclick = () => {
+      if (focusIndex < canvases.length - 1) {
+        focusIndex += 1;
+        updateViewMode();
+      }
+    };
+
+    $('copycap').onclick = async () => {
+      if (!currentPost?.description) return;
+      await navigator.clipboard.writeText(currentPost.description);
+      const btn = $('copycap');
+      btn.textContent = 'Copied';
+      btn.classList.add('copied-state');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied-state');
+      }, 1600);
+    };
+
+    $('zip').onclick = async () => {
+      if (!canvases.length) return;
+      const btn = $('zip');
+      btn.disabled = true;
+      const zip = new JSZip();
+      for (let i = 0; i < canvases.length; i++) {
+        const blob = await new Promise((resolve) =>
+          canvases[i].toBlob(resolve, 'image/jpeg', 0.95)
+        );
+        zip.file(`slide${i + 1}.jpg`, blob);
+      }
+      const archive = await zip.generateAsync({ type: 'blob' });
+      downloadBlob(archive, 'post.zip');
+      btn.disabled = false;
+    };
+  </script>
+</body>
+</html>
